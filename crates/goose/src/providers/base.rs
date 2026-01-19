@@ -371,7 +371,21 @@ pub trait Provider: Send + Sync {
         messages: &[Message],
         tools: &[Tool],
     ) -> Result<(Message, ProviderUsage), ProviderError> {
-        let model_config = self.get_model_config();
+        self.complete_with_response_schema(system, messages, tools, None)
+            .await
+    }
+
+    async fn complete_with_response_schema(
+        &self,
+        system: &str,
+        messages: &[Message],
+        tools: &[Tool],
+        response_schema: Option<serde_json::Value>,
+    ) -> Result<(Message, ProviderUsage), ProviderError> {
+        let mut model_config = self.get_model_config();
+        if response_schema.is_some() {
+            model_config.response_schema = response_schema;
+        }
         self.complete_with_model(&model_config, system, messages, tools)
             .await
     }
@@ -497,7 +511,30 @@ pub trait Provider: Send + Sync {
         ))
     }
 
+    async fn stream_with_response_schema(
+        &self,
+        system: &str,
+        messages: &[Message],
+        tools: &[Tool],
+        response_schema: Option<serde_json::Value>,
+    ) -> Result<MessageStream, ProviderError> {
+        // If response_schema is provided, fall back to non-streaming for now
+        // (streaming + structured output requires provider-specific implementation)
+        if response_schema.is_some() {
+            let result = self
+                .complete_with_response_schema(system, messages, tools, response_schema)
+                .await?;
+            Ok(stream_from_single_message(result.0, result.1))
+        } else {
+            self.stream(system, messages, tools).await
+        }
+    }
+
     fn supports_streaming(&self) -> bool {
+        false
+    }
+
+    fn supports_structured_output(&self) -> bool {
         false
     }
 

@@ -39,6 +39,7 @@ pub struct DeclarativeProviderConfig {
     pub headers: Option<HashMap<String, String>>,
     pub timeout_seconds: Option<u64>,
     pub supports_streaming: Option<bool>,
+    pub supports_structured_output: Option<bool>,
 }
 
 impl DeclarativeProviderConfig {
@@ -85,15 +86,29 @@ pub fn generate_api_key_name(id: &str) -> String {
     format!("{}_API_KEY", id.to_uppercase())
 }
 
-pub fn create_custom_provider(
-    engine: &str,
-    display_name: String,
-    api_url: String,
-    api_key: String,
-    models: Vec<String>,
-    supports_streaming: Option<bool>,
-    headers: Option<HashMap<String, String>>,
-) -> Result<DeclarativeProviderConfig> {
+#[derive(Debug, Clone)]
+pub struct CustomProviderParams {
+    pub engine: String,
+    pub display_name: String,
+    pub api_url: String,
+    pub api_key: String,
+    pub models: Vec<String>,
+    pub supports_streaming: Option<bool>,
+    pub supports_structured_output: Option<bool>,
+    pub headers: Option<HashMap<String, String>>,
+}
+
+pub fn create_custom_provider(params: CustomProviderParams) -> Result<DeclarativeProviderConfig> {
+    let CustomProviderParams {
+        engine,
+        display_name,
+        api_url,
+        api_key,
+        models,
+        supports_streaming,
+        supports_structured_output,
+        headers,
+    } = params;
     let id = generate_id(&display_name);
     let api_key_name = generate_api_key_name(&id);
 
@@ -107,7 +122,7 @@ pub fn create_custom_provider(
 
     let provider_config = DeclarativeProviderConfig {
         name: id.clone(),
-        engine: match engine {
+        engine: match engine.as_str() {
             "openai_compatible" => ProviderEngine::OpenAI,
             "anthropic_compatible" => ProviderEngine::Anthropic,
             "ollama_compatible" => ProviderEngine::Ollama,
@@ -121,6 +136,7 @@ pub fn create_custom_provider(
         headers,
         timeout_seconds: None,
         supports_streaming,
+        supports_structured_output,
     };
 
     let custom_providers_dir = custom_providers_dir();
@@ -133,15 +149,17 @@ pub fn create_custom_provider(
     Ok(provider_config)
 }
 
-pub fn update_custom_provider(
-    id: &str,
-    provider_type: &str,
-    display_name: String,
-    api_url: String,
-    api_key: String,
-    models: Vec<String>,
-    supports_streaming: Option<bool>,
-) -> Result<()> {
+pub fn update_custom_provider(id: &str, params: CustomProviderParams) -> Result<()> {
+    let CustomProviderParams {
+        engine,
+        display_name,
+        api_url,
+        api_key,
+        models,
+        supports_streaming,
+        supports_structured_output,
+        headers: _, // Headers can only be set at creation, existing headers are preserved
+    } = params;
     let loaded_provider = load_provider(id)?;
     let existing_config = loaded_provider.config;
     let editable = loaded_provider.is_editable;
@@ -159,11 +177,11 @@ pub fn update_custom_provider(
 
         let updated_config = DeclarativeProviderConfig {
             name: id.to_string(),
-            engine: match provider_type {
+            engine: match engine.as_str() {
                 "openai_compatible" => ProviderEngine::OpenAI,
                 "anthropic_compatible" => ProviderEngine::Anthropic,
                 "ollama_compatible" => ProviderEngine::Ollama,
-                _ => return Err(anyhow::anyhow!("Invalid provider type: {}", provider_type)),
+                _ => return Err(anyhow::anyhow!("Invalid provider type: {}", engine)),
             },
             display_name,
             description: existing_config.description,
@@ -173,6 +191,7 @@ pub fn update_custom_provider(
             headers: existing_config.headers,
             timeout_seconds: existing_config.timeout_seconds,
             supports_streaming,
+            supports_structured_output,
         };
 
         let file_path = custom_providers_dir().join(format!("{}.json", id));
