@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Trash2 } from 'lucide-react';
+import { X, Plus, Trash2, FolderOpen } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { SubRecipeFormData } from './recipeFormSchema';
 import { useEscapeKey } from '../../../hooks/useEscapeKey';
@@ -56,7 +56,7 @@ export default function SubRecipeModal({
       name: name.trim(),
       path: path.trim(),
       description: description.trim() || undefined,
-      sequential_when_repeated: sequentialWhenRepeated || undefined,
+      sequential_when_repeated: sequentialWhenRepeated,
       values: Object.keys(values).length > 0 ? values : undefined,
     };
 
@@ -85,6 +85,17 @@ export default function SubRecipeModal({
     }
   };
 
+  const handleBrowseFile = async () => {
+    try {
+      const selectedPath = await window.electron.selectFileOrDirectory();
+      if (selectedPath) {
+        setPath(selectedPath);
+      }
+    } catch (error) {
+      console.error('Failed to browse for file:', error);
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -94,7 +105,7 @@ export default function SubRecipeModal({
         <div className="flex items-center justify-between p-6 border-b border-borderSubtle">
           <div>
             <h2 className="text-xl font-medium text-textProminent">
-              {subRecipe ? 'Edit Subrecipe' : 'Add Subrecipe'}
+              {subRecipe ? 'Configure Subrecipe' : 'Add Subrecipe'}
             </h2>
             <p className="text-textSubtle text-sm">
               Configure a subrecipe that can be called as a tool during recipe execution
@@ -141,16 +152,27 @@ export default function SubRecipeModal({
             >
               Path <span className="text-red-500">*</span>
             </label>
-            <input
-              id="subrecipe-path"
-              type="text"
-              value={path}
-              onChange={(e) => setPath(e.target.value)}
-              className="w-full p-3 border border-border-subtle rounded-lg bg-background-default text-text-standard focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="e.g., ./subrecipes/security-analysis.yaml"
-            />
+            <div className="flex gap-2">
+              <input
+                id="subrecipe-path"
+                type="text"
+                value={path}
+                onChange={(e) => setPath(e.target.value)}
+                className="flex-1 p-3 border border-border-subtle rounded-lg bg-background-default text-text-standard focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="e.g., ./subrecipes/security-analysis.yaml"
+              />
+              <Button
+                type="button"
+                onClick={handleBrowseFile}
+                variant="outline"
+                className="px-4 py-2 flex items-center gap-2"
+              >
+                <FolderOpen className="w-4 h-4" />
+                Browse
+              </Button>
+            </div>
             <p className="text-xs text-text-muted mt-1">
-              Relative or absolute path to the subrecipe file
+              Browse for an existing recipe file or enter a path manually
             </p>
           </div>
 
@@ -267,7 +289,7 @@ export default function SubRecipeModal({
             disabled={!name.trim() || !path.trim()}
             className="flex-1 bg-blue-500 hover:bg-blue-600 text-white"
           >
-            {subRecipe ? 'Update Subrecipe' : 'Add Subrecipe'}
+            {subRecipe ? 'Apply' : 'Add Subrecipe'}
           </Button>
         </div>
       </div>
