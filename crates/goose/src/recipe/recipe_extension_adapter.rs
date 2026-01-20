@@ -42,6 +42,8 @@ enum RecipeExtensionConfigInternal {
         #[serde(default)]
         description: Option<String>,
         #[serde(default)]
+        display_name: Option<String>,
+        #[serde(default)]
         version: u32,
         #[serde(default)]
         bundled: Option<bool>,
@@ -130,6 +132,7 @@ impl From<RecipeExtensionConfigInternal> for ExtensionConfig {
                 available_tools
             },
             Platform {
+                display_name,
                 version,
                 bundled,
                 available_tools

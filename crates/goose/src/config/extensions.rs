@@ -81,6 +81,7 @@ fn get_extensions_map() -> IndexMap<String, ExtensionEntry> {
                     config: ExtensionConfig::Platform {
                         name: def.name.to_string(),
                         description: def.description.to_string(),
+                        display_name: Some(def.display_name.to_string()),
                         version: def.version,
                         bundled: Some(true),
                         available_tools: Vec::new(),
