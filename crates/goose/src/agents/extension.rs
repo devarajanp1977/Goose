@@ -50,6 +50,7 @@ pub static PLATFORM_EXTENSIONS: Lazy<HashMap<&'static str, PlatformExtensionDef>
                 description:
                     "Enable a todo list for goose so it can keep track of what it is doing",
                 default_enabled: true,
+                version: 1,
                 client_factory: |ctx| Box::new(todo_extension::TodoClient::new(ctx).unwrap()),
             },
         );
@@ -61,6 +62,7 @@ pub static PLATFORM_EXTENSIONS: Lazy<HashMap<&'static str, PlatformExtensionDef>
                 description:
                     "Search past conversations and load session summaries for contextual memory",
                 default_enabled: false,
+                version: 1,
                 client_factory: |ctx| {
                     Box::new(chatrecall_extension::ChatRecallClient::new(ctx).unwrap())
                 },
@@ -74,6 +76,7 @@ pub static PLATFORM_EXTENSIONS: Lazy<HashMap<&'static str, PlatformExtensionDef>
                 description:
                     "Enable extension management tools for discovering, enabling, and disabling extensions",
                 default_enabled: true,
+                version: 1,
                 client_factory: |ctx| Box::new(extension_manager_extension::ExtensionManagerClient::new(ctx).unwrap()),
             },
         );
@@ -84,6 +87,7 @@ pub static PLATFORM_EXTENSIONS: Lazy<HashMap<&'static str, PlatformExtensionDef>
                 name: skills_extension::EXTENSION_NAME,
                 description: "Load and use skills from relevant directories",
                 default_enabled: true,
+                version: 1,
                 client_factory: |ctx| Box::new(skills_extension::SkillsClient::new(ctx).unwrap()),
             },
         );
@@ -92,8 +96,9 @@ pub static PLATFORM_EXTENSIONS: Lazy<HashMap<&'static str, PlatformExtensionDef>
             code_execution_extension::EXTENSION_NAME,
             PlatformExtensionDef {
                 name: code_execution_extension::EXTENSION_NAME,
-                description: "Execute JavaScript code in a sandboxed environment",
+                description: "Goose will call make extension calls through code execution, saving tokens",
                 default_enabled: false,
+                version: 2,
                 client_factory: |ctx| {
                     Box::new(code_execution_extension::CodeExecutionClient::new(ctx).unwrap())
                 },
@@ -116,6 +121,7 @@ pub struct PlatformExtensionDef {
     pub name: &'static str,
     pub description: &'static str,
     pub default_enabled: bool,
+    pub version: u32,
     pub client_factory: fn(PlatformExtensionContext) -> Box<dyn McpClientTrait>,
 }
 
@@ -291,6 +297,8 @@ pub enum ExtensionConfig {
         #[serde(deserialize_with = "deserialize_null_with_default")]
         #[schema(required)]
         description: String,
+        #[serde(default)]
+        version: u32,
         #[serde(default)]
         bundled: Option<bool>,
         #[serde(default)]

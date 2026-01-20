@@ -314,6 +314,7 @@ impl CliSession {
                         name: extension_name.to_string(),
                         bundled: None,
                         description: extension_name.to_string(),
+                        version: 0,
                         available_tools: Vec::new(),
                     }
                 } else {

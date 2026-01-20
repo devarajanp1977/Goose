@@ -268,6 +268,7 @@ export type ExtensionConfig = {
      */
     name: string;
     type: 'platform';
+    version?: number;
 } | {
     available_tools?: Array<string>;
     bundled?: boolean | null;

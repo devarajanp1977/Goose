@@ -505,6 +505,7 @@ mod tests {
                     description:
                         "Enable a todo list for goose so it can keep track of what it is doing"
                             .to_string(),
+                    version: 0,
                     bundled: Some(true),
                     available_tools: vec![],
                 },
@@ -527,6 +528,7 @@ mod tests {
             let ext_config = ExtensionConfig::Platform {
                 name: "extensionmanager".to_string(),
                 description: "Extension Manager".to_string(),
+                version: 0,
                 bundled: Some(true),
                 available_tools: vec![],
             };

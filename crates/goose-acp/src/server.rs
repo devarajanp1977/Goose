@@ -258,6 +258,7 @@ async fn add_builtins(agent: &Agent, builtins: Vec<String>) {
                 name: builtin.clone(),
                 bundled: None,
                 description: builtin.clone(),
+                version: 0,
                 available_tools: Vec::new(),
             }
         } else {
