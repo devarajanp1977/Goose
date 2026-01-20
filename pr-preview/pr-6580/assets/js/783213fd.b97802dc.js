@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkgoose=globalThis.webpackChunkgoose||[]).push([[6591],{20039:e=>{e.exports=JSON.parse('{"metadata":{"permalink":"/goose/pr-preview/pr-6580/blog/page/9","page":9,"postsPerPage":10,"totalPages":9,"totalCount":87,"previousPage":"/goose/pr-preview/pr-6580/blog/page/8","blogDescription":"Blog","blogTitle":"Blog"}}')}}]);
