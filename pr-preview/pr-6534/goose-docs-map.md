@@ -1,6 +1,6 @@
 # Goose Documentation Map
 
-> Auto-generated. Last updated: 2026-01-20
+> Auto-generated. Last updated: 2026-01-21
 
 ## Getting Started
 
@@ -243,6 +243,8 @@
 * Tool Configuration
   * Enhanced Code Editing
 * Security Configuration
+* Network Configuration
+  * HTTP Proxy
 * Observability
   * OpenTelemetry Protocol (OTLP)
   * Langfuse Integration
@@ -251,6 +253,7 @@
 * Development & Testing
 * Variables Controlled by goose
   * Customizing Shell Behavior
+* Enterprise Environments
 * Notes
 
 ### [File Access and Management](docs/guides/file-management.md)

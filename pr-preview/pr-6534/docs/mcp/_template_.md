@@ -1,3 +1,5 @@
+<!-- You can use the "Add MCP Server" recipe from the Recipe Cookbook to create a draft tutorial -->
+
 <YouTubeShortEmbed videoUrl="https://www.youtube.com/embed/VIDEO_ID" />
 
 This tutorial covers how to add the [{Extension Name} MCP Server](/) as a goose extension to enable ________________.
