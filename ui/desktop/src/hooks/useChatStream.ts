@@ -23,6 +23,7 @@ import {
 } from '../types/message';
 import { errorMessage } from '../utils/conversionUtils';
 import { showExtensionLoadResults } from '../utils/extensionErrorUtils';
+import { maybe_handle_platform_event } from '../utils/platform_events';
 
 const resultsCache = new Map<string, { messages: Message[]; session: Session }>();
 
@@ -83,7 +84,8 @@ async function streamFromResponse(
   updateTokenState: (tokenState: TokenState) => void,
   updateChatState: (state: ChatState) => void,
   updateNotifications: (notification: NotificationEvent) => void,
-  onFinish: (error?: string) => void
+  onFinish: (error?: string) => void,
+  sessionId: string
 ): Promise<void> {
   let currentMessages = initialMessages;
 
@@ -137,6 +139,7 @@ async function streamFromResponse(
         }
         case 'Notification': {
           updateNotifications(event as NotificationEvent);
+          maybe_handle_platform_event(event.message, sessionId);
           break;
         }
         case 'Ping':
@@ -375,7 +378,8 @@ export function useChatStream({
           setTokenState,
           setChatState,
           updateNotifications,
-          onFinish
+          onFinish,
+          sessionId
         );
       } catch (error) {
         // AbortError is expected when user stops streaming
@@ -423,7 +427,8 @@ export function useChatStream({
           setTokenState,
           setChatState,
           updateNotifications,
-          onFinish
+          onFinish,
+          sessionId
         );
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') {
