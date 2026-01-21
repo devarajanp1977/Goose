@@ -1,4 +1,4 @@
-# Goose Documentation Map
+# goose Documentation Map
 
 > Auto-generated. Last updated: 2026-01-21
 
