@@ -5,7 +5,9 @@ use goose::agents::extension::ToolInfo;
 use goose::agents::extension_manager::get_parameter_names;
 use goose::agents::Agent;
 use goose::agents::{extension::Envs, ExtensionConfig};
-use goose::config::declarative_providers::{create_custom_provider, remove_custom_provider};
+use goose::config::declarative_providers::{
+    create_custom_provider, remove_custom_provider, CustomProviderParams,
+};
 use goose::config::extensions::{
     get_all_extension_names, get_all_extensions, get_enabled_extensions, get_extension_by_name,
     name_to_key, remove_extension, set_extension, set_extension_enabled,
@@ -1902,15 +1904,16 @@ fn add_provider() -> anyhow::Result<()> {
         None
     };
 
-    create_custom_provider(
-        provider_type,
-        display_name.clone(),
+    create_custom_provider(CustomProviderParams {
+        engine: provider_type.to_string(),
+        display_name: display_name.clone(),
         api_url,
         api_key,
         models,
-        Some(supports_streaming),
+        supports_streaming: Some(supports_streaming),
+        supports_structured_output: None,
         headers,
-    )?;
+    })?;
 
     cliclack::outro(format!("Custom provider added: {}", display_name))?;
     Ok(())
